@@ -68,7 +68,11 @@ domaine · département · source · masquer les annonces périmées, déjà vue
 depuis ta dernière visite. Tri « Varier les entreprises » (durée compatible d'abord, une offre par entreprise à tour
 de rôle) ou par date / durée / entreprise.
 
-Favoris ★, offres masquées, offres vues et notes perso sont gardés **dans le navigateur** (localStorage) : ils ne
+Bouton **✓ J'ai postulé** sur chaque offre : l'onglet **Candidatures** liste les offres auxquelles tu as postulé
+(avec la date), même si l'annonce est retirée ensuite, et **⬇ Exporter en CSV** les télécharge (date, entreprise,
+intitulé, lieu, durée, début, domaine, liens, note ; séparateur « ; », s'ouvre directement dans Excel).
+
+Candidatures, favoris ★, offres masquées, offres vues et notes perso sont gardés **dans le navigateur** (localStorage) : ils ne
 suivent pas d'un appareil à l'autre.
 
 ## Structure

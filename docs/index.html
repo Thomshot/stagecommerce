@@ -14,6 +14,7 @@
     <nav class="tabs" role="tablist">
       <button class="tab on" data-tab="all">Offres <span class="count" id="count-all"></span></button>
       <button class="tab" data-tab="fav">★ Favoris <span class="count" id="count-fav"></span></button>
+      <button class="tab" data-tab="applied">✓ Candidatures <span class="count" id="count-applied"></span></button>
       <button class="tab" data-tab="hidden">Masquées <span class="count" id="count-hidden"></span></button>
     </nav>
     <div class="update">
@@ -68,6 +69,7 @@
       <div class="toolbar">
         <button class="icon-btn filters-open" id="filters-open">☰ Filtres</button>
         <span id="summary" class="muted"></span>
+        <button id="export" class="export" hidden>⬇ Exporter en CSV</button>
         <label class="sort">Tri
           <select id="sort">
             <option value="mix">Varier les entreprises</option>
@@ -88,6 +90,7 @@
     <article class="detail" id="detail" hidden></article>
   </main>
 
+  <div id="toast" class="toast" role="status" hidden></div>
   <script src="app.js"></script>
 </body>
 </html>

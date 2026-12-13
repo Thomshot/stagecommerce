@@ -27,6 +27,8 @@ const store = {
 let JOBS = [], META = {};
 let fav = new Set(store.get("fav", [])), hidden = new Set(store.get("hidden", [])), seen = new Set(store.get("seen", []));
 let notes = store.get("notes", {});
+// candidatures : id → { date, job } ; une copie de l'offre est gardée car elle peut disparaître de jobs.json
+let applied = store.get("applied", {});
 let tab = "all", shown = PAGE, current = null, filtered = [];
 const prevVisit = store.get("last_visit", null);
 
@@ -88,7 +90,7 @@ async function load() {
   bindFilters();
   render();
   const id = decodeURIComponent(location.hash.slice(1));
-  if (id) { const j = JOBS.find((x) => x.id === id); if (j) openDetail(j); }
+  if (id) { const j = findJob(id); if (j) openDetail(j); }
 }
 
 function setupRefreshLink() {
@@ -137,6 +139,7 @@ function bindFilters() {
     tab = t.dataset.tab; shown = PAGE; render();
   }));
   $("#more").addEventListener("click", () => { shown += PAGE; renderList(); });
+  $("#export").addEventListener("click", exportCsv);
   $("#filters-open").addEventListener("click", () => $("#filters").classList.add("open"));
   $("#filters-close").addEventListener("click", () => $("#filters").classList.remove("open"));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDetail(); });
@@ -151,6 +154,7 @@ function changed() {
 
 // Une offre passe-t-elle les filtres ? `skip` ignore un groupe (pour calculer les compteurs de ce groupe).
 function pass(j, skip) {
+  if (tab === "applied") return applied[j.id] && matchQ(j);
   if (tab === "fav" && !fav.has(j.id)) return false;
   if (tab === "hidden" ? !hidden.has(j.id) : hidden.has(j.id)) return false;
   if (skip !== "dur") {
@@ -165,11 +169,25 @@ function pass(j, skip) {
   if (skip !== "new" && F.onlyNew && !isNew(j)) return false;
   if (skip !== "ft" && F.hideFt && isFt(j)) return false;
   if (F.hideSeen && tab === "all" && seen.has(j.id) && j.id !== current?.id) return false;
-  if (F.q) {
-    const words = fold(F.q).split(/\s+/).filter(Boolean);
-    if (!words.every((w) => j._text.includes(w))) return false;
-  }
-  return true;
+  return matchQ(j);
+}
+
+function matchQ(j) {
+  if (!F.q) return true;
+  const words = fold(F.q).split(/\s+/).filter(Boolean);
+  return words.every((w) => j._text.includes(w));
+}
+
+// offres de l'onglet Candidatures : offre actuelle si elle existe encore, sinon la copie gardée
+function appliedJobs() {
+  const byId = new Map(JOBS.map((j) => [j.id, j]));
+  return Object.entries(applied).map(([id, a]) => {
+    const j = byId.get(id);
+    if (j) return j;
+    const c = { ...a.job, id, gone: true };
+    c._text = fold(`${c.title} ${c.company} ${c.location}`);
+    return c;
+  });
 }
 
 function counts() {
@@ -220,11 +238,15 @@ function sortJobs(list) {
 
 // ------------------------------------------------------------------ rendu
 function render() {
-  filtered = sortJobs(JOBS.filter((j) => pass(j)));
+  filtered = tab === "applied"
+    ? appliedJobs().filter((j) => pass(j)).sort((a, b) => applied[b.id].date.localeCompare(applied[a.id].date))
+    : sortJobs(JOBS.filter((j) => pass(j)));
   counts();
   $("#count-all").textContent = JOBS.filter((j) => !hidden.has(j.id)).length;
   $("#count-fav").textContent = fav.size || "";
   $("#count-hidden").textContent = hidden.size || "";
+  $("#count-applied").textContent = Object.keys(applied).length || "";
+  $("#export").hidden = tab !== "applied" || !Object.keys(applied).length;
   const ok = filtered.filter((j) => durClass(j) === "ok").length;
   $("#summary").innerHTML = `<b>${filtered.length}</b> offre${filtered.length > 1 ? "s" : ""}` +
     (ok ? ` · <span style="color:var(--ok)">${ok} de ${F.dmin}–${F.dmax} mois</span>` : "");
@@ -237,6 +259,8 @@ function render() {
 
 function badges(j) {
   const out = [];
+  if (applied[j.id]) out.push(`<span class="b ok">✓ postulé le ${fmtDate(applied[j.id].date)}</span>`);
+  if (j.gone) out.push(`<span class="b warn" title="L'offre n'est plus publiée sur la source">offre retirée</span>`);
   const c = durClass(j), d = fmtDur(j.dur);
   if (c === "ok") out.push(`<span class="b ok" title="Durée lue dans l'annonce">⏱ ${d}</span>`);
   else if (c === "long") out.push(`<span class="b bad" title="Durée lue dans l'annonce">⏱ ${d}</span>`);
@@ -253,20 +277,21 @@ function badges(j) {
 function renderList() {
   const ul = $("#list");
   if (!filtered.length) {
-    ul.innerHTML = `<li class="empty">${tab === "fav" ? "Aucun favori pour l'instant (★ sur une offre)." : tab === "hidden" ? "Aucune offre masquée." : "Aucune offre avec ces filtres."}</li>`;
+    ul.innerHTML = `<li class="empty">${tab === "applied" ? "Aucune candidature pour l'instant : bouton ✓ sur une offre." : tab === "fav" ? "Aucun favori pour l'instant (★ sur une offre)." : tab === "hidden" ? "Aucune offre masquée." : "Aucune offre avec ces filtres."}</li>`;
     $("#more").hidden = true;
     return;
   }
   ul.innerHTML = filtered.slice(0, shown).map((j) => {
     const age = daysAgo(j.posted || j.first_seen);
-    const when = j.posted ? `publiée ${age === 0 ? "aujourd'hui" : `il y a ${age} j`}` : `vue depuis ${age === 0 ? "aujourd'hui" : `${age} j`}`;
+    const when = age == null ? "" : j.posted ? ` · publiée ${age === 0 ? "aujourd'hui" : `il y a ${age} j`}` : ` · vue depuis ${age === 0 ? "aujourd'hui" : `${age} j`}`;
     return `<li class="job ${seen.has(j.id) ? "seen" : ""} ${current?.id === j.id ? "on" : ""}" data-id="${esc(j.id)}">
       <div class="title">${esc(j.title)}</div>
       <div class="actions">
+        <button class="icon-btn applied ${applied[j.id] ? "on" : ""}" data-act="applied" title="${applied[j.id] ? "Retirer de mes candidatures" : "J'ai postulé"}">✓</button>
         <button class="icon-btn fav ${fav.has(j.id) ? "on" : ""}" data-act="fav" title="Favori">${fav.has(j.id) ? "★" : "☆"}</button>
         <button class="icon-btn" data-act="hide" title="${hidden.has(j.id) ? "Ne plus masquer" : "Masquer"}">${hidden.has(j.id) ? "↺" : "✕"}</button>
       </div>
-      <div class="meta"><b>${esc(j.company || "Entreprise non précisée")}</b> · ${esc(j.location || DEPTS[j.dept] || "")} · ${esc(viaOf(j))} · ${when}</div>
+      <div class="meta"><b>${esc(j.company || "Entreprise non précisée")}</b> · ${esc(j.location || DEPTS[j.dept] || "")} · ${esc(viaOf(j))}${when}</div>
       <div class="badges">${badges(j)}</div>
     </li>`;
   }).join("");
@@ -277,12 +302,63 @@ function renderList() {
 $("#list").addEventListener("click", (e) => {
   const li = e.target.closest(".job");
   if (!li) return;
-  const j = JOBS.find((x) => x.id === li.dataset.id);
+  const j = findJob(li.dataset.id);
   const act = e.target.closest("[data-act]")?.dataset.act;
+  if (act === "applied") { toggleApplied(j); render(); if (current?.id === j.id) openDetail(j); return; }
   if (act === "fav") { toggle(fav, "fav", j.id); render(); return; }
   if (act === "hide") { toggle(hidden, "hidden", j.id); if (current?.id === j.id) closeDetail(); render(); return; }
   openDetail(j);
 });
+
+const findJob = (id) => JOBS.find((x) => x.id === id) || appliedJobs().find((x) => x.id === id);
+
+function toggleApplied(j) {
+  if (applied[j.id]) {
+    if (!confirmRemove(j)) return;
+    delete applied[j.id];
+  } else {
+    const { _text, desc, gone, ...copy } = j;
+    applied[j.id] = { date: new Date().toISOString().slice(0, 10), job: copy };
+  }
+  store.set("applied", applied);
+}
+// retirer une candidature efface sa date : on demande confirmation dans la page (pas de boîte de dialogue)
+let pendingRemove = null;
+function confirmRemove(j) {
+  if (pendingRemove === j.id) { pendingRemove = null; return true; }
+  pendingRemove = j.id;
+  toast("Clique encore sur ✓ pour retirer cette candidature.");
+  setTimeout(() => { if (pendingRemove === j.id) pendingRemove = null; }, 4000);
+  return false;
+}
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(t._h); t._h = setTimeout(() => { t.hidden = true; }, 3500);
+}
+
+// ------------------------------------------------------------------ export CSV
+function exportCsv() {
+  const cols = ["Date de candidature", "Entreprise", "Intitulé", "Lieu", "Durée", "Début", "Domaine", "Source",
+    "Lien de l'annonce", "Lien de candidature", "Note", "Statut de l'offre"];
+  const cell = (v) => {
+    let s = String(v ?? "");
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // pas de formule exécutée à l'ouverture dans Excel
+    return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const rows = appliedJobs()
+    .sort((a, b) => applied[a.id].date.localeCompare(applied[b.id].date))
+    .map((j) => [applied[j.id].date, j.company, j.title, j.location || DEPTS[j.dept] || "", fmtDur(j.dur) || "",
+      fmtStart(j.start) || "", DOMAINS[j.domain] || j.domain || "", viaOf(j), j.url, j.apply_url || "",
+      notes[j.id] || "", j.gone ? "retirée" : "en ligne"]);
+  // « ; » et BOM UTF-8 : ouverture directe dans Excel en français, accents compris
+  const csv = "\ufeff" + [cols, ...rows].map((r) => r.map(cell).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `candidatures-stage-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 
 function toggle(set, key, id) {
   set.has(id) ? set.delete(id) : set.add(id);
@@ -306,6 +382,7 @@ function openDetail(j) {
     <div class="cta">
       <a class="btn primary" href="${esc(j.url)}" target="_blank" rel="noopener">Voir l'annonce ↗</a>
       ${j.apply_url && j.apply_url !== j.url ? `<a class="btn" href="${esc(j.apply_url)}" target="_blank" rel="noopener">Postuler sur ${esc(j.via || "le site d'origine")} ↗</a>` : ""}
+      <button data-act="applied" class="${applied[j.id] ? "done" : ""}">${applied[j.id] ? `✓ Postulé le ${fmtDate(applied[j.id].date)}` : "✓ J'ai postulé"}</button>
       <button data-act="fav">${fav.has(j.id) ? "★ Favori" : "☆ Favori"}</button>
       <button data-act="hide">${hidden.has(j.id) ? "↺ Ne plus masquer" : "✕ Masquer"}</button>
     </div>
@@ -329,7 +406,8 @@ function openDetail(j) {
     store.set("notes", notes);
   });
   d.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => {
-    if (b.dataset.act === "fav") toggle(fav, "fav", j.id); else toggle(hidden, "hidden", j.id);
+    if (b.dataset.act === "applied") toggleApplied(j);
+    else if (b.dataset.act === "fav") toggle(fav, "fav", j.id); else toggle(hidden, "hidden", j.id);
     render(); openDetail(j);
   }));
   d.scrollTop = 0;
