@@ -1,89 +1,108 @@
 # StageCommerce 💼
 
-Outil **perso** pour trouver un **stage d'école de commerce de 2 à 3 mois en Île-de-France** (marketing, finance,
-commercial, communication, RH, achats, conseil…), dans le même esprit que StageFinder.
+Moteur de recherche **perso** de **stages d'école de commerce de 2 à 3 mois en Île-de-France** : marketing, finance,
+commercial, communication, RH, achats, conseil…
 
-**Site : <https://thomshot.github.io/stagecommerce/>**, mis à jour automatiquement chaque matin par GitHub Actions.
-Rien à installer : le site est statique et lit `docs/data/jobs.json`.
+### 👉 [Ouvrir le site](https://thomshot.github.io/stagecommerce/) · [Guide d'utilisation](GUIDE.md)
 
-L'appli **ne postule jamais** : elle rassemble les offres, les analyse et renvoie vers l'annonce d'origine.
+Les offres sont récupérées automatiquement chaque matin depuis plusieurs sources, puis analysées et filtrées.
+Le site est statique et hébergé sur GitHub Pages : il n'y a rien à installer.
+L'appli **ne postule jamais** : elle rassemble les offres et renvoie vers l'annonce d'origine.
 
-## Ce qu'elle fait
+---
+
+## Fonctionnalités
 
 | | |
 |---|---|
-| 📍 **Île-de-France uniquement** | département déduit du code postal ou de la ville (Paris, La Défense, Boulogne, Saint-Ouen, Massy, Marne-la-Vallée…). Le télétravail France est gardé à part. |
-| 🎓 **Domaines école de commerce** | marketing, communication / événementiel, commercial / vente, finance / audit / contrôle de gestion, conseil, RH, achats / supply chain, projet / ops, data / études, juridique. Les offres techniques (développeur, ingénieur, santé, BTP…) sont écartées, sauf « ingénieur commercial / d'affaires ». |
-| ⏱ **Durée en mois** | lue dans l'annonce (« stage de 2 à 3 mois », « 8 semaines », « juillet-août »…) et comparée à la fenêtre choisie (2–3 mois par défaut, réglable dans le site). Les stages d'été sont signalés ☀. |
-| ▶ **Date de début** | « à partir de janvier 2027 », « début : mars »… |
-| ⚠ **Annonces périmées** | une annonce qui ne cite que des dates passées (« à pourvoir en mars 2025 ») est masquée par défaut. |
-| 🚫 **Exclus** | alternance, apprentissage, CDI / CDD, VIE, stages de 3e. |
+| 📍 **Île-de-France uniquement** | département déduit du code postal ou de la ville (Paris, La Défense, Boulogne, Saint-Ouen, Massy, Marne-la-Vallée…), et télétravail France à part |
+| 🎓 **Domaines école de commerce** | marketing, communication / événementiel, commercial / vente, finance / audit / contrôle de gestion, conseil, RH, achats / supply chain, projet / ops, data / études, juridique. Les postes techniques (développeur, ingénieur, santé, BTP…) sont écartés, sauf « ingénieur commercial / d'affaires » |
+| ⏱ **Durée en mois** | lue dans l'annonce (« 2 à 3 mois », « 8 semaines », « juillet-août »…) et comparée à une fourchette réglable (2–3 mois par défaut). Les stages d'été sont signalés ☀ |
+| ▶ **Date de début, niveau** | « à partir de janvier 2027 », bac+2/3 ou bac+4/5, fin d'études, césure, anglais |
+| ⚠ **Annonces périmées et retirées** | les annonces qui ne citent que des dates passées sont masquées par défaut, et celles retirées des sites (404) sont écartées |
+| 🚫 **Exclus** | alternance / apprentissage, CDI / CDD, VIE, stages de 3e |
+| ★ **Suivi** | favoris, offres masquées, offres vues, notes perso, nouveautés depuis la dernière visite |
+| ✓ **Candidatures** | bouton « J'ai postulé », onglet dédié (les offres retirées ensuite y restent), **export CSV** pour Excel |
 
-> ⚠️ Les stages de 2–3 mois sont rares dans les annonces : en Île-de-France la grande majorité demande 6 mois
-> (fin d'études, césure). Garde **« Durée non précisée »** coché : beaucoup d'entreprises acceptent un stage court
-> si on le demande, et les **stages en boutique / vente** (luxe, mode, été) sont souvent de 2 mois.
-> Les détections sont heuristiques : vérifie toujours l'annonce.
+Le détail de l'interface est expliqué dans le **[guide d'utilisation](GUIDE.md)**.
 
-## Sources (gratuites, sans IA)
+> ⚠️ Les stages de 2–3 mois sont rares dans les annonces : en Île-de-France, la grande majorité demande 6 mois.
+> Les offres « durée non précisée » et les stages de vente l'été sont les meilleures pistes.
+> Toutes les détections sont des heuristiques (expressions régulières, sans IA) : vérifie toujours l'annonce.
+
+## Sources
+
+Toutes sont gratuites et publiques.
 
 | Source | Contenu |
 |---|---|
-| **1jeune1solution.gouv.fr** | site public de l'État, ~3 000 stages en Île-de-France agrégés depuis **Jobteaser, HelloWork, stage.fr** et des dépôts directs d'entreprises |
-| SmartRecruiters | SMCP, Mazars (Forvis Mazars), Sia Partners, Roland Berger, Accor, Ubisoft, Devoteam, Sisley, Salomon… |
-| Workday | **Chanel** (stages vente été), Pernod Ricard, Mars, PwC, Sanofi, Kering, Diageo |
+| **[1jeune1solution.gouv.fr](https://www.1jeune1solution.gouv.fr/stages)** | site public de l'État : stages en Île-de-France agrégés depuis **Jobteaser, HelloWork, stage.fr** et des dépôts directs d'entreprises |
+| SmartRecruiters | SMCP, Forvis Mazars, Sia Partners, Roland Berger, Accor, Ubisoft, Devoteam, Sisley, Salomon… |
+| Workday | Chanel, Pernod Ricard, Mars, PwC, Sanofi, Kering, Diageo |
 | Greenhouse / Lever / Ashby | startups françaises : Alan, Qonto, Doctolib, Back Market, Pennylane, Mirakl, Swile, Malt, Voodoo… |
-| JSearch (optionnel) | LinkedIn, Indeed, Welcome to the Jungle… via Google for Jobs. Nécessite une clé (voir plus bas) |
+| JSearch *(optionnel)* | LinkedIn, Indeed, Welcome to the Jungle… via Google for Jobs. Nécessite une clé, voir plus bas |
 
-### Ajouter des entreprises
+## Fonctionnement
 
-Dans `config.json` → `sources.greenhouse | lever | ashby | smartrecruiters | workday`, ajoute l'identifiant lu dans
-l'URL de la page carrières : `boards.greenhouse.io/<id>`, `jobs.lever.co/<id>`, `jobs.ashbyhq.com/<id>`,
-`jobs.smartrecruiters.com/<id>`, et pour Workday `"Nom": "tenant.wdN/site"` depuis
-`https://tenant.wdN.myworkdayjobs.com/site`. Commit + push : le prochain passage les prend en compte.
-
-### Activer JSearch (LinkedIn, Indeed, WTTJ…) — optionnel
-
-Dans le dépôt GitHub : **Settings → Secrets and variables → Actions → New repository secret**, nom
-`OPENWEBNINJA_API_KEY` (ou `JSEARCH_API_KEY` pour une clé RapidAPI). Le quota gratuit (~200 requêtes / mois) est
-partagé avec StageFinder : StageCommerce n'en consomme qu'environ 5 par semaine (réglable dans `config.json` →
-`sources.jsearch`).
-
-## Mise à jour
-
-- **Automatique** : tous les jours vers 5 h 30 (workflow `.github/workflows/fetch.yml`). Le premier passage prend
-  ~15 min (il lit chaque annonce 1jeune1solution une fois), les suivants quelques minutes (cache dans `data/cache.json`).
-- **À la main** : bouton **↻ Mettre à jour** du site → **Run workflow** sur GitHub, ou en local :
-
-```bash
-python3 -m stagecommerce                    # toutes les sources (Python ≥ 3.10, aucune dépendance)
-python3 -m stagecommerce --only unjeune     # une seule source
-python3 -m http.server -d docs 8000         # voir le site en local → http://localhost:8000
-python3 -m unittest discover -s tests       # tests
+```
+GitHub Actions (chaque jour à 4 h 30 UTC, ou « Run workflow »)
+  └─ python -m stagecommerce
+       1. récupère les offres de chaque source (en parallèle)
+       2. télécharge le détail des nouvelles annonces (cache : data/cache.json)
+       3. analyse : stage ? Île-de-France ? domaine ? durée ? début ? périmée ?
+       4. écrit docs/data/jobs.json + docs/data/meta.json, commit et push
+GitHub Pages (branche main, dossier /docs)
+  └─ site statique HTML/CSS/JS qui lit jobs.json
+       └─ favoris, candidatures, notes… dans le localStorage du navigateur
 ```
 
-## Le site
+- Une source en erreur ne bloque pas les autres, et ses offres précédentes sont conservées.
+- Une annonce 1jeune1solution en 404 est mémorisée comme retirée et revérifiée au bout de 7 jours.
+- Python ≥ 3.10, **aucune dépendance**.
 
-Filtres : recherche texte · durée (compatible / non précisée / trop longue, fenêtre réglable, été seulement) ·
-domaine · département · source · masquer les annonces périmées, déjà vues, « fin d'études / césure » · nouvelles
-depuis ta dernière visite. Tri « Varier les entreprises » (durée compatible d'abord, une offre par entreprise à tour
-de rôle) ou par date / durée / entreprise.
+## Configuration
 
-Bouton **✓ J'ai postulé** sur chaque offre : l'onglet **Candidatures** liste les offres auxquelles tu as postulé
-(avec la date), même si l'annonce est retirée ensuite, et **⬇ Exporter en CSV** les télécharge (date, entreprise,
-intitulé, lieu, durée, début, domaine, liens, note ; séparateur « ; », s'ouvre directement dans Excel).
+Tout se règle dans **`config.json`**. Après modification, fais un commit + push : le passage suivant en tient compte.
 
-Candidatures, favoris ★, offres masquées, offres vues et notes perso sont gardés **dans le navigateur** (localStorage) : ils ne
-suivent pas d'un appareil à l'autre.
+**Ajouter une entreprise** : ajoute l'identifiant lu dans l'URL de sa page carrières.
+
+| ATS | URL de la page carrières | Entrée dans `sources` |
+|---|---|---|
+| Greenhouse | `boards.greenhouse.io/<id>` | `"greenhouse": [..., "<id>"]` |
+| Lever | `jobs.lever.co/<id>` | `"lever": [..., "<id>"]` |
+| Ashby | `jobs.ashbyhq.com/<id>` | `"ashby": [..., "<id>"]` |
+| SmartRecruiters | `jobs.smartrecruiters.com/<id>` | `"smartrecruiters": [..., "<id>"]` |
+| Workday | `https://<tenant>.wdN.myworkdayjobs.com/<site>` | `"workday": { "Nom": "<tenant>.wdN/<site>" }` |
+
+**Activer JSearch** (LinkedIn, Indeed, WTTJ…) : dans le dépôt, va dans *Settings → Secrets and variables → Actions →
+New repository secret* et crée le secret `OPENWEBNINJA_API_KEY` (clé [OpenWeb Ninja](https://app.openwebninja.com))
+ou `JSEARCH_API_KEY` (clé RapidAPI). Le quota gratuit (~200 requêtes / mois) est partagé avec tes autres outils.
+StageCommerce fait au plus 5 recherches par semaine, avec un budget de 30 par mois (`sources.jsearch` dans
+`config.json`).
+
+**Changer l'heure de mise à jour** : `cron` dans `.github/workflows/fetch.yml` (heure UTC).
+
+## En local
+
+```bash
+python3 -m stagecommerce                     # récupère toutes les sources (~5 min, ~15 min la 1re fois)
+python3 -m stagecommerce --only unjeune lever  # seulement certaines sources
+python3 -m http.server -d docs 8000          # le site sur http://localhost:8000
+python3 -m unittest discover -s tests        # tests
+```
 
 ## Structure
 
 ```
 stagecommerce/
-  sources/      un module par source
-  normalize.py  détection Île-de-France / domaine / durée / dates
-  pipeline.py   récupération → analyse → docs/data/jobs.json
-docs/           site statique (GitHub Pages)
-data/           cache des descriptions et état (quota JSearch)
-config.json     entreprises suivies, recherches
-tests/
+  sources/        un module par source (unjeune = 1jeune1solution, greenhouse, lever, ashby,
+                  smartrecruiters, workday, jsearch)
+  normalize.py    détection stage / Île-de-France / domaine / durée / début / périmée / niveau
+  pipeline.py     récupération → détails → analyse → docs/data/jobs.json
+docs/             site (index.html, app.js, style.css) + data/jobs.json, data/meta.json
+data/             cache des descriptions, état (quota JSearch)
+config.json       sources, entreprises, recherches
+tests/            tests unitaires des heuristiques
+.github/workflows/fetch.yml   mise à jour quotidienne
+GUIDE.md          guide d'utilisation du site
 ```
