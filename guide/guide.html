@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>StageCommerce — Guide d'utilisation</title>
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --accent: #0e7490; --accent-dark: #0b4f63; --accent-soft: #e3f4f8; --ink: #161a22; --muted: #5f6775;
+    --line: #e3e6ec; --ok: #0f7a43; --ok-soft: #e4f6ec; --bad: #c0352b; --bad-soft: #fdecea;
+    --warn: #9a5b00; --warn-soft: #fdf3e1; --sun: #b45309; --sun-soft: #fff4e0; --sunk: #f4f6f9;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font: 10.4pt/1.55 "Noto Sans", "DejaVu Sans", sans-serif; color: var(--ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; padding: 17mm 17mm 15mm; position: relative; overflow: hidden; page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .page > footer { position: absolute; left: 17mm; right: 17mm; bottom: 9mm; display: flex; justify-content: space-between;
+    font-size: 8pt; color: #9aa1ad; border-top: 1px solid var(--line); padding-top: 3mm; }
+
+  h1, h2, h3 { line-height: 1.2; margin: 0; letter-spacing: -.01em; }
+  .kicker { font-size: 8.5pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  h2 { font-size: 21pt; margin: 1.5mm 0 3mm; }
+  h3 { font-size: 12pt; margin: 5mm 0 1.5mm; }
+  p { margin: 0 0 2.4mm; }
+  .lead { font-size: 11.2pt; color: var(--muted); margin-bottom: 6mm; }
+  b { font-weight: 650; }
+
+  /* ---------------------------------------------------------------- couverture */
+  .cover { padding: 0; background: linear-gradient(160deg, #0b4f63 0%, #0e7490 55%, #1592ad 100%); color: #fff; }
+  .cover .inner { padding: 26mm 20mm 0; }
+  .cover .logo { font-size: 30pt; }
+  .cover .brand { font-size: 13pt; font-weight: 700; letter-spacing: .02em; opacity: .9; margin-top: 3mm; }
+  .cover h1 { font-size: 38pt; margin: 14mm 0 4mm; font-weight: 800; }
+  .cover .sub { font-size: 14pt; opacity: .92; max-width: 150mm; line-height: 1.45; }
+  .cover .url { display: inline-block; margin-top: 9mm; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35);
+    border-radius: 999px; padding: 2.5mm 6mm; font-size: 11.5pt; font-weight: 600; }
+  .cover .shot { position: absolute; left: 20mm; right: 0; bottom: 0; height: 122mm; overflow: hidden;
+    border-radius: 4mm 0 0 0; border: 1.2mm solid rgba(255,255,255,.18); border-right: 0; border-bottom: 0;
+    background: #fff; box-shadow: none; }
+  .cover .shot img { display: block; width: 255mm; max-width: none; }
+  .cover .date { position: absolute; top: 26mm; right: 20mm; font-size: 9.5pt; opacity: .8; text-align: right; }
+
+  /* ---------------------------------------------------------------- blocs */
+  .shot { position: relative; border: 1px solid var(--line); border-radius: 3mm; overflow: hidden;
+    box-shadow: 0 2mm 7mm rgba(16,24,40,.10); background: #fff; }
+  .shot img { display: block; width: 100%; }
+  .pin { position: absolute; width: 6.6mm; height: 6.6mm; margin: -3.3mm 0 0 -3.3mm; border-radius: 50%;
+    background: #e0632f; color: #fff; font-weight: 800; font-size: 9pt; display: flex; align-items: center;
+    justify-content: center; box-shadow: 0 0 0 1.1mm rgba(224,99,47,.25), 0 1mm 2mm rgba(0,0,0,.25); }
+  .n { display: inline-flex; width: 5.2mm; height: 5.2mm; border-radius: 50%; background: #e0632f; color: #fff; font-weight: 800;
+    font-size: 7.8pt; align-items: center; justify-content: center; flex-shrink: 0; margin-top: .4mm; }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 7mm; margin-top: 6mm; }
+  .legend.one { grid-template-columns: 1fr; }
+  .legend > div { display: flex; gap: 2.6mm; align-items: flex-start; }
+  .legend > div > div > b:first-child { display: block; }
+  .legend span.t { color: var(--muted); font-size: 9.6pt; }
+
+  .tip, .warn, .note { border-radius: 3mm; padding: 3.6mm 4.5mm; margin: 4.5mm 0; font-size: 9.8pt; display: flex; gap: 3mm; }
+  .tip { background: var(--accent-soft); color: #0b4f63; }
+  .warn { background: var(--warn-soft); color: #6b4000; }
+  .note { background: var(--sunk); color: var(--ink); }
+  .tip .ic, .warn .ic, .note .ic { font-size: 13pt; line-height: 1.2; }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+  .cols.side { grid-template-columns: 62mm 1fr; }
+  .cols.side2 { grid-template-columns: 104mm 1fr; gap: 7mm; align-items: start; }
+
+  .b { display: inline-block; font-size: 8.2pt; font-weight: 650; padding: .3mm 2.4mm; border-radius: 999px; background: var(--sunk);
+    color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+  .b.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .b.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+  .b.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+  .b.sun { background: var(--sun-soft); color: var(--sun); border-color: transparent; }
+  .b.new { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 9.6pt; }
+  td, th { padding: 2mm 2.5mm; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+  th { font-size: 8pt; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+  td:first-child { white-space: nowrap; width: 1%; }
+
+  .feature-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3.5mm; margin-top: 5mm; }
+  .feature { border: 1px solid var(--line); border-radius: 3mm; padding: 3.5mm 4mm; }
+  .feature .ic { font-size: 16pt; }
+  .feature h4 { margin: 1.5mm 0 1mm; font-size: 10.8pt; }
+  .feature p { margin: 0; font-size: 9.4pt; color: var(--muted); }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 5mm 0 2mm; }
+  .stat { background: var(--sunk); border-radius: 3mm; padding: 3.5mm; text-align: center; }
+  .stat .v { font-size: 18pt; font-weight: 800; color: var(--accent); line-height: 1.1; }
+  .stat .l { font-size: 8.4pt; color: var(--muted); }
+
+  .toc { margin-top: 6mm; columns: 2; column-gap: 8mm; }
+  .toc div { break-inside: avoid; display: flex; gap: 3mm; padding: 1.7mm 0; border-bottom: 1px dashed var(--line); font-size: 10pt; }
+  .toc .num { color: var(--accent); font-weight: 800; width: 6mm; }
+  .toc .pg { margin-left: auto; color: var(--muted); }
+
+  .steps { counter-reset: s; margin: 3mm 0; padding: 0; list-style: none; }
+  .steps li { counter-increment: s; position: relative; padding-left: 9mm; margin-bottom: 2.6mm; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: .2mm; width: 6mm; height: 6mm; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 800; font-size: 8.6pt; display: flex; align-items: center; justify-content: center; }
+
+  .phone { width: 62mm; border-radius: 7mm; border: 2.2mm solid #1d2128; overflow: hidden; box-shadow: 0 3mm 9mm rgba(16,24,40,.18); }
+  .phone img { display: block; width: 100%; }
+  .phones { display: flex; gap: 7mm; justify-content: center; margin: 4mm 0; }
+  .phones figcaption { text-align: center; font-size: 8.8pt; color: var(--muted); margin-top: 2mm; }
+  figure { margin: 0; }
+
+  .csv { font-family: "DejaVu Sans Mono", monospace; font-size: 7.6pt; background: #1d2128; color: #d8dee9; border-radius: 3mm;
+    padding: 3.5mm 4mm; line-height: 1.6; white-space: pre; overflow: hidden; }
+  .faq h3 { font-size: 10.8pt; margin: 4mm 0 1mm; }
+  .faq p { color: #2b313c; font-size: 9.8pt; }
+  .kbd { font-family: "DejaVu Sans Mono", monospace; background: var(--sunk); border: 1px solid var(--line); border-radius: 1.2mm;
+    padding: 0 1.4mm; font-size: 8.8pt; }
+</style>
+</head>
+<body>
+
+<!-- ================================================================ 1. couverture -->
+<section class="page cover">
+  <div class="date">Guide d'utilisation<br>Décembre 2026</div>
+  <div class="inner">
+    <div class="logo">💼</div>
+    <div class="brand">StageCommerce</div>
+    <h1>Trouver son stage<br>en 3 clics</h1>
+    <div class="sub">Toutes les offres de stage d'école de commerce en Île-de-France, rassemblées chaque matin,
+      triées par durée, et un suivi de tes candidatures.</div>
+    <div class="url">🔗 thomshot.github.io/stagecommerce</div>
+  </div>
+  <div class="shot"><img src="img/ecran.png" alt=""></div>
+</section>
+
+<!-- ================================================================ 2. en bref -->
+<section class="page">
+  <div class="kicker">Bienvenue</div>
+  <h2>StageCommerce en bref</h2>
+  <p class="lead">StageCommerce va chercher pour toi les offres de stage publiées sur plusieurs sites, ne garde que celles
+    qui te concernent et te les présente sur une seule page. Tu n'as rien à installer : il suffit d'ouvrir le site,
+    sur ordinateur comme sur téléphone.</p>
+
+  <div class="stats">
+    <div class="stat"><div class="v">~800</div><div class="l">offres en ligne</div></div>
+    <div class="stat"><div class="v">7</div><div class="l">types de sources</div></div>
+    <div class="stat"><div class="v">5 h 30</div><div class="l">mise à jour chaque matin</div></div>
+    <div class="stat"><div class="v">2–3</div><div class="l">mois, fourchette réglable</div></div>
+  </div>
+
+  <div class="feature-grid">
+    <div class="feature"><div class="ic">📍</div><h4>Île-de-France uniquement</h4>
+      <p>Paris et les 7 autres départements, détectés à partir de la ville ou du code postal.</p></div>
+    <div class="feature"><div class="ic">🎓</div><h4>Domaines école de commerce</h4>
+      <p>Marketing, finance, commercial, communication, RH, achats, conseil… Les postes techniques sont écartés.</p></div>
+    <div class="feature"><div class="ic">⏱</div><h4>Durée lue dans l'annonce</h4>
+      <p>« 2 mois », « 8 semaines », « juillet-août »… comparée à la durée que tu cherches.</p></div>
+    <div class="feature"><div class="ic">🚫</div><h4>Le bruit en moins</h4>
+      <p>Pas d'alternance, de CDI/CDD, ni d'annonces périmées ou déjà retirées par les sites.</p></div>
+    <div class="feature"><div class="ic">★</div><h4>Ta sélection</h4>
+      <p>Favoris, offres masquées, notes perso, nouveautés depuis ta dernière visite.</p></div>
+    <div class="feature"><div class="ic">✓</div><h4>Suivi des candidatures</h4>
+      <p>Un clic quand tu as postulé, et un export Excel de toutes tes candidatures.</p></div>
+  </div>
+
+  <div class="note"><span class="ic">🔎</span><div><b>D'où viennent les offres ?</b> De <b>1jeune1solution</b> (le site de
+    l'État, qui regroupe Jobteaser, HelloWork et stage.fr) et des <b>pages carrières d'entreprises</b> : Chanel, SMCP,
+    Pernod Ricard, Mazars, Sia Partners, PwC, Sanofi, Accor, Doctolib, Qonto, Alan…
+    StageCommerce <b>ne postule jamais à ta place</b> : il te renvoie vers l'annonce d'origine.</div></div>
+
+  <h3>Sommaire</h3>
+  <div class="toc">
+    <div><span class="num">1</span>L'écran principal<span class="pg">3</span></div>
+    <div><span class="num">2</span>Lire une offre<span class="pg">4</span></div>
+    <div><span class="num">3</span>Le détail d'une offre<span class="pg">5</span></div>
+    <div><span class="num">4</span>Les filtres<span class="pg">6</span></div>
+    <div><span class="num">5</span>Rechercher et trier<span class="pg">7</span></div>
+    <div><span class="num">6</span>Suivre ses candidatures<span class="pg">8</span></div>
+    <div><span class="num">7</span>Sur téléphone et tes données<span class="pg">9</span></div>
+    <div><span class="num">8</span>Mise à jour et questions fréquentes<span class="pg">10</span></div>
+  </div>
+  <footer><span>StageCommerce — Guide d'utilisation</span><span>2</span></footer>
+</section>
+
+<!-- ================================================================ 3. écran principal -->
+<section class="page">
+  <div class="kicker">1 · Prise en main</div>
+  <h2>L'écran principal</h2>
+  <p class="lead">Tout se passe sur une seule page : les filtres à gauche, les offres au centre.</p>
+  <div class="shot">
+    <img src="img/ecran.png" alt="">
+    <span class="pin" style="left:15.2%;top:3%">1</span>
+    <span class="pin" style="left:75.6%;top:3%">2</span>
+    <span class="pin" style="left:1.6%;top:8.8%">3</span>
+    <span class="pin" style="left:20.3%;top:10.1%">4</span>
+    <span class="pin" style="left:20.9%;top:13.2%">5</span>
+    <span class="pin" style="left:91.4%;top:15.5%">6</span>
+  </div>
+  <div class="legend">
+    <div><span class="n">1</span><div><b>Les onglets</b><span class="t">Offres, ★ Favoris, ✓ Candidatures et Masquées, avec leur nombre.</span></div></div>
+    <div><span class="n">2</span><div><b>Dernière mise à jour</b><span class="t">Date de la dernière récupération des offres, et le bouton ↻ pour la relancer (page 10).</span></div></div>
+    <div><span class="n">3</span><div><b>Les filtres</b><span class="t">Durée, domaine, lieu, source, affichage. Ils sont mémorisés pour ta prochaine visite.</span></div></div>
+    <div><span class="n">4</span><div><b>Le résumé et le tri</b><span class="t">Nombre d'offres affichées, dont combien ont la bonne durée, et l'ordre d'affichage.</span></div></div>
+    <div><span class="n">5</span><div><b>Une offre</b><span class="t">Clique dessus pour ouvrir son détail à droite.</span></div></div>
+    <div><span class="n">6</span><div><b>Les actions rapides</b><span class="t">✓ j'ai postulé · ☆ favori · ✕ masquer, sans ouvrir l'offre.</span></div></div>
+  </div>
+  <div class="tip"><span class="ic">💡</span><div>Au premier lancement, les réglages par défaut sont déjà les bons : durées <b>compatibles</b>
+    et <b>non précisées</b>, tous les domaines, toute l'Île-de-France, sans les annonces périmées.</div></div>
+  <footer><span>StageCommerce — Guide d'utilisation</span><span>3</span></footer>
+</section>
+
+<!-- ================================================================ 4. lire une offre -->
+<section class="page">
+  <div class="kicker">2 · Les offres</div>
+  <h2>Lire une offre</h2>
+  <p class="lead">Chaque carte résume l'offre en un coup d'œil : intitulé, entreprise, lieu, source et des badges colorés.</p>
+  <div class="shot"><img src="img/carte.png" alt=""></div>
+  <p style="margin-top:4mm">Sous le titre : <b>l'entreprise</b> · <b>le lieu</b> · <b>la source</b> (Jobteaser, HelloWork,
+    stage.fr, site carrière de l'entreprise…) · la date de publication, ou depuis quand l'offre est connue si la source
+    ne la donne pas. Une fois ouverte, l'offre passe en <b>« vue »</b> et son titre devient gris.</p>
+
+  <h3>Les badges</h3>
+  <table>
+    <tr><td><span class="b ok">⏱ 2 mois</span></td><td>Durée trouvée dans l'annonce, <b>compatible</b> avec ta fourchette.</td></tr>
+    <tr><td><span class="b bad">⏱ 6 mois</span></td><td>Durée trouvée, mais <b>hors de ta fourchette</b> (masquée par défaut).</td></tr>
+    <tr><td><span class="b">⏱ durée ?</span></td><td>L'annonce ne précise pas la durée : à demander à l'entreprise.</td></tr>
+    <tr><td><span class="b sun">☀ été</span></td><td>Stage d'été / juillet-août.</td></tr>
+    <tr><td><span class="b">▶ janv. 2027</span></td><td>Date de début trouvée dans l'annonce.</td></tr>
+    <tr><td><span class="b">Commercial / vente</span></td><td>Domaine de l'offre.</td></tr>
+    <tr><td><span class="b">bac+2/3</span> <span class="b">bac+4/5</span></td><td>Niveau d'études demandé.</td></tr>
+    <tr><td><span class="b">fin d'études</span> <span class="b">césure</span></td><td>Stage long de fin de cursus ou d'année de césure (souvent 6 mois).</td></tr>
+    <tr><td><span class="b">anglais</span></td><td>Anglais courant ou bilingue demandé.</td></tr>
+    <tr><td><span class="b warn">⚠ sans doute périmée</span></td><td>L'annonce ne cite que des dates passées (ex. « à pourvoir en mars 2025 »).</td></tr>
+    <tr><td><span class="b new">nouveau</span></td><td>Offre apparue depuis ta dernière visite.</td></tr>
+    <tr><td><span class="b ok">✓ postulé le 11 déc.</span></td><td>Tu as indiqué avoir postulé à cette offre.</td></tr>
+    <tr><td><span class="b warn">offre retirée</span></td><td>Dans tes candidatures : l'annonce n'est plus publiée par le site d'origine.</td></tr>
+  </table>
+  <div class="warn"><span class="ic">⚠️</span><div>La durée, le domaine, le niveau et les dates sont <b>devinés automatiquement</b> à partir du
+    texte de l'annonce. C'est fiable la plupart du temps, mais <b>vérifie toujours l'annonce</b> avant de postuler.</div></div>
+  <footer><span>StageCommerce — Guide d'utilisation</span><span>4</span></footer>
+</section>
+
+<!-- ================================================================ 5. détail -->
+<section class="page">
+  <div class="kicker">3 · Les offres</div>
+  <h2>Le détail d'une offre</h2>
+  <p class="lead">Un clic sur une offre ouvre son détail à droite de l'écran (en plein écran sur téléphone).</p>
+  <div class="cols side2">
+    <div class="shot">
+      <img src="img/detail.png" alt="">
+      <span class="pin" style="left:1.8%;top:24.1%">1</span>
+      <span class="pin" style="left:27.6%;top:24.1%">2</span>
+      <span class="pin" style="left:63.3%;top:24.1%">3</span>
+      <span class="pin" style="left:2.6%;top:36%">4</span>
+      <span class="pin" style="left:96.3%;top:60.5%">5</span>
+      <span class="pin" style="left:96.3%;top:76.2%">6</span>
+    </div>
+    <div class="legend one" style="margin-top:0">
+      <div><span class="n">1</span><div><b>Voir l'annonce ↗</b><span class="t">Ouvre l'annonce d'origine dans un nouvel onglet. Pour les offres
+        1jeune1solution, un second bouton <b>Postuler sur Jobteaser / HelloWork…</b> mène directement à la page de candidature.</span></div></div>
+      <div><span class="n">2</span><div><b>✓ J'ai postulé</b><span class="t">Enregistre ta candidature avec la date du jour (voir page 8).</span></div></div>
+      <div><span class="n">3</span><div><b>☆ Favori · ✕ Masquer</b><span class="t">Mets l'offre de côté, ou retire-la de la liste.</span></div></div>
+      <div><span class="n">4</span><div><b>Le résumé</b><span class="t">Durée, début, lieu, source et date de publication.</span></div></div>
+      <div><span class="n">5</span><div><b>Ma note</b><span class="t">Un contact, une date de relance… Elle est enregistrée pendant que tu tapes, et reprise dans l'export CSV.</span></div></div>
+      <div><span class="n">6</span><div><b>La description</b><span class="t">Le début de l'annonce, avec les durées et les dates
+        <span style="background:var(--warn-soft);padding:0 1mm;border-radius:1mm">surlignées</span>. La suite est sur l'annonce.</span></div></div>
+      <div class="tip" style="margin-top:2mm"><span class="ic">⌨️</span><div>Pour fermer le détail : la croix ✕ en haut à droite,
+        ou la touche <span class="kbd">Échap</span>.</div></div>
+    </div>
+  </div>
+  <footer><span>StageCommerce — Guide d'utilisation</span><span>5</span></footer>
+</section>
+
+<!-- ================================================================ 6. filtres -->
+<section class="page">
+  <div class="kicker">4 · Affiner</div>
+  <h2>Les filtres</h2>
+  <p class="lead">Coche et décoche : la liste se met à jour immédiatement. Le petit nombre gris à droite de chaque case
+    indique combien d'offres il y aurait avec cette case.</p>
+  <div class="cols side">
+    <div class="shot">
+      <img src="img/filtres.png" alt="">
+      <span class="pin" style="left:43%;top:8%">1</span>
+      <span class="pin" style="left:52%;top:29.6%">2</span>
+      <span class="pin" style="left:36%;top:66.6%">3</span>
+    </div>
+    <div>
+      <h3 style="margin-top:0"><span class="n">1</span>&nbsp; Durée</h3>
+      <p><b>Entre 2 et 3 mois</b> : ta fourchette, à modifier si besoin. Une offre est <i>compatible</i> si sa durée
+        la touche, avec un demi-mois de tolérance.</p>
+      <table>
+        <tr><td><b>Compatible</b></td><td>la durée tombe dans ta fourchette</td></tr>
+        <tr><td><b>Durée non précisée</b></td><td><b>à laisser coché</b> : beaucoup d'annonces ne la donnent pas</td></tr>
+        <tr><td><b>Trop longue / courte</b></td><td>décoché par défaut ; coche-le pour voir les stages de 6 mois</td></tr>
+        <tr><td><b>Été / juillet-août</b></td><td>uniquement les stages d'été</td></tr>
+      </table>
+
+      <h3><span class="n">2</span>&nbsp; Domaine</h3>
+      <p>Marketing, communication / événementiel, commercial / vente, finance / audit / contrôle, conseil, RH, achats /
+        supply chain, projet / ops, data / études, juridique, autre.</p>
+
+      <h3><span class="n">3</span>&nbsp; Lieu et source</h3>
+      <p>Par département (Paris 75, Hauts-de-Seine 92…), « Île-de-France » si la ville n'est pas précisée, et
+        télétravail. Plus bas, la <b>source</b> de l'offre (Jobteaser, HelloWork, stage.fr, site carrière…).</p>
+
+      <div class="tip"><span class="ic">💡</span><div><b>« tout » / « aucun »</b> cochent ou décochent tout un groupe. Pour ne
+        garder que le marketing : clique sur <b>aucun</b>, puis coche <b>Marketing</b>.</div></div>
+
+      <h3>Affichage</h3>
+      <p>Tout en bas de la colonne : <b>masquer les annonces périmées</b> (coché par défaut), <b>masquer les offres
+        déjà vues</b>, <b>seulement les nouvelles</b> depuis ta dernière visite, <b>masquer « fin d'études » / césure</b>.
+        Le lien <b>Réinitialiser les filtres</b> remet tout par défaut.</p>
+    </div>
+  </div>
+  <footer><span>StageCommerce — Guide d'utilisation</span><span>6</span></footer>
+</section>
+
+<!-- ================================================================ 7. recherche & tri -->
+<section class="page">
+  <div class="kicker">5 · Affiner</div>
+  <h2>Rechercher et trier</h2>
+  <p class="lead">Le champ de recherche, en haut des filtres, cherche dans le titre, l'entreprise, le lieu et la description.</p>
+  <div class="shot"><img src="img/recherche.png" alt=""><span class="pin" style="left:2.2%;top:19.6%">1</span>
+    <span class="pin" style="left:17.6%;top:16.3%">2</span><span class="pin" style="left:72.6%;top:16.3%">3</span></div>
+  <div class="legend">
+    <div><span class="n">1</span><div><b>Plusieurs mots</b><span class="t">Ici <span class="kbd">vente boutique</span> : les offres doivent contenir
+      tous les mots. Les accents et majuscules ne comptent pas.</span></div></div>
+    <div><span class="n">2</span><div><b>Le résultat</b><span class="t">9 offres, dont 5 de 2–3 mois. Les filtres restent appliqués en même temps.</span></div></div>
+    <div><span class="n">3</span><div><b>Le tri</b><span class="t">Choisis l'ordre d'affichage (ci-dessous).</span></div></div>
+  </div>
+
+  <h3>Les 4 tris</h3>
+  <table>
+    <tr><td><b>Varier les entreprises</b></td><td>Par défaut. D'abord les durées compatibles, puis les non précisées ; et une offre par
+      entreprise à tour de rôle, pour qu'un gros recruteur ne remplisse pas toute la liste.</td></tr>
+    <tr><td><b>Plus récentes</b></td><td>Les dernières publiées en premier.</td></tr>
+    <tr><td><b>Durée la plus courte</b></td><td>Compatibles d'abord, de la plus courte à la plus longue.</td></tr>
+    <tr><td><b>Entreprise (A→Z)</b></td><td>Pratique pour retrouver toutes les offres d'une même entreprise.</td></tr>
+  </table>
+
+  <h3>Idées de recherches</h3>
+  <p><span class="kbd">luxe</span> · <span class="kbd">vente boutique</span> · <span class="kbd">été</span> ·
+    <span class="kbd">2 mois</span> · <span class="kbd">trade marketing</span> · <span class="kbd">événementiel</span> ·
+    <span class="kbd">contrôle de gestion</span> · <span class="kbd">La Défense</span> · <span class="kbd">anglais</span></p>
+  <div class="tip"><span class="ic">🎯</span><div><b>Les stages de 2–3 mois sont rares</b> : en Île-de-France, la plupart des annonces
+    demandent 6 mois. Tes meilleures pistes sont les offres à <b>durée non précisée</b> (propose un stage court dans ta
+    candidature) et les <b>stages de vente en boutique</b>, souvent de 2 mois (luxe, mode, période de fêtes, été).</div></div>
+  <footer><span>StageCommerce — Guide d'utilisation</span><span>7</span></footer>
+</section>
+
+<!-- ================================================================ 8. candidatures -->
+<section class="page">
+  <div class="kicker">6 · S'organiser</div>
+  <h2>Suivre ses candidatures</h2>
+  <p class="lead">Un clic sur ✓ quand tu as postulé, et toutes tes candidatures se retrouvent dans un onglet, exportable vers Excel.</p>
+  <div class="shot">
+    <img src="img/candidatures.png" alt="">
+    <span class="pin" style="left:66.4%;top:6.3%">1</span>
+    <span class="pin" style="left:2.1%;top:33.6%">2</span>
+    <span class="pin" style="left:17.3%;top:91.5%">3</span>
+    <span class="pin" style="left:89.6%;top:20.3%">4</span>
+  </div>
+  <div class="legend">
+    <div><span class="n">1</span><div><b>⬇ Exporter en CSV</b><span class="t">Télécharge toutes tes candidatures dans un fichier qui s'ouvre dans Excel.</span></div></div>
+    <div><span class="n">2</span><div><b>La date de candidature</b><span class="t">Enregistrée automatiquement le jour où tu cliques sur ✓.</span></div></div>
+    <div><span class="n">3</span><div><b>Offre retirée</b><span class="t">Si l'entreprise retire l'annonce, ta candidature reste dans la liste.</span></div></div>
+    <div><span class="n">4</span><div><b>✓ vert</b><span class="t">Tu as postulé. Clique deux fois dessus pour retirer la candidature (en cas d'erreur).</span></div></div>
+  </div>
+
+  <div class="cols" style="margin-top:3mm">
+    <div>
+      <h3>Pas à pas</h3>
+      <ol class="steps">
+        <li>Ouvre l'offre et clique sur <b>Voir l'annonce</b> (ou <b>Postuler sur…</b>).</li>
+        <li>Envoie ta candidature sur le site de l'entreprise.</li>
+        <li>De retour sur StageCommerce, clique sur <b>✓ J'ai postulé</b>.</li>
+        <li>Note dans <b>Ma note</b> le contact ou la date de relance.</li>
+        <li>Retrouve tout dans l'onglet <b>✓ Candidatures</b>.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>Le fichier CSV</h3>
+      <p>Nommé <span class="kbd">candidatures-stage-AAAA-MM-JJ.csv</span>, il contient une ligne par candidature avec :</p>
+      <p style="font-size:9.4pt;color:var(--muted)">date de candidature · entreprise · intitulé · lieu · durée · début ·
+        domaine · source · lien de l'annonce · lien de candidature · <b>ta note</b> · statut (en ligne / retirée)</p>
+      <p style="font-size:9.4pt">Double-clic pour l'ouvrir dans <b>Excel</b> ou LibreOffice. Dans <b>Google Sheets</b> :
+        <i>Fichier → Importer</i>, séparateur <b>point-virgule</b>.</p>
+    </div>
+  </div>
+  <div class="csv">Date de candidature;Entreprise;Intitulé;Lieu;Durée;…;Note;Statut de l'offre
+2026-12-11;SMCP;STAGE 2 mois - Conseiller.e de ventes;Paris;2 mois;…;Relancer le 18/12;en ligne
+2026-12-12;Sanofi;Internship 2 months finance;Gentilly;2 mois;…;Entretien le 16/12;en ligne</div>
+  <p style="margin-top:2.5mm;font-size:9.4pt;color:var(--muted)">Pour le reste : <b>☆ Favori</b> met une offre de côté
+    (onglet ★ Favoris), <b>✕ Masquer</b> l'écarte (onglet Masquées, bouton ↺ pour la faire revenir).</p>
+  <footer><span>StageCommerce — Guide d'utilisation</span><span>8</span></footer>
+</section>
+
+<!-- ================================================================ 9. téléphone + données -->
+<section class="page">
+  <div class="kicker">7 · Partout</div>
+  <h2>Sur téléphone</h2>
+  <p class="lead">Le site s'adapte au téléphone. Ajoute-le à ton écran d'accueil (menu du navigateur → <i>Ajouter à l'écran
+    d'accueil</i>) pour l'ouvrir comme une application.</p>
+  <div class="phones">
+    <figure><div class="phone"><img src="img/mobile.png" alt=""></div><figcaption>La liste des offres</figcaption></figure>
+    <figure><div class="phone"><img src="img/mobile-filtres.png" alt=""></div><figcaption>Les filtres (bouton ☰ Filtres)</figcaption></figure>
+  </div>
+  <p style="text-align:center;color:var(--muted);font-size:9.4pt">Fais glisser la barre d'onglets du haut vers la gauche pour voir
+    tous les onglets. Le bouton ✕ ferme les filtres et le détail.</p>
+
+  <h3 style="margin-top:6mm">Où sont gardées mes données ?</h3>
+  <p>Favoris, offres masquées, offres vues, notes, candidatures et filtres sont enregistrés <b>dans ton navigateur</b>,
+    sur ton appareil. Personne d'autre ne les voit. Mais :</p>
+  <div class="cols">
+    <div class="warn" style="margin:0"><span class="ic">📱</span><div>Ils <b>ne passent pas d'un appareil à l'autre</b> : ce que
+      tu marques sur ton ordinateur n'apparaît pas sur ton téléphone, ni dans un autre navigateur.</div></div>
+    <div class="warn" style="margin:0"><span class="ic">🧹</span><div><b>Vider les données de navigation</b> ou utiliser la
+      <b>navigation privée</b> les efface : le site ne peut pas les récupérer.</div></div>
+  </div>
+  <div class="tip"><span class="ic">✅</span><div><b>Bonne habitude :</b> utilise toujours le même navigateur pour suivre ta recherche,
+    et <b>exporte le CSV</b> de tes candidatures de temps en temps pour en garder une copie.</div></div>
+  <footer><span>StageCommerce — Guide d'utilisation</span><span>9</span></footer>
+</section>
+
+<!-- ================================================================ 10. mise à jour + FAQ -->
+<section class="page">
+  <div class="kicker">8 · Bon à savoir</div>
+  <h2>Mise à jour des offres</h2>
+  <div class="cols" style="margin-top:3mm">
+    <div>
+      <h3 style="margin-top:0">Automatique, chaque matin</h3>
+      <p>Les offres sont récupérées <b>tous les jours vers 5 h 30</b>. Les nouvelles apparaissent avec le badge
+        <span class="b new">nouveau</span>, et les annonces retirées par les sites disparaissent (sauf de tes
+        candidatures). La date de la dernière mise à jour est affichée en haut à droite.</p>
+      <p>Si une source est en panne, un <b>bandeau orange</b> l'indique ; ses offres déjà connues restent affichées.</p>
+    </div>
+    <div>
+      <h3 style="margin-top:0">À la demande</h3>
+      <ol class="steps">
+        <li>Clique sur <b>↻ Mettre à jour</b> en haut à droite.</li>
+        <li>Sur la page GitHub qui s'ouvre, clique sur <b>Run workflow</b>, puis à nouveau sur <b>Run workflow</b>
+          (il faut être connecté au compte GitHub du site).</li>
+        <li>Attends environ <b>5 à 7 minutes</b>, puis recharge la page du site.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h2 style="margin-top:7mm">Questions fréquentes</h2>
+  <div class="faq cols">
+    <div>
+      <h3>Pourquoi si peu d'offres de 2–3 mois ?</h3>
+      <p>La plupart des annonces en Île-de-France demandent 6 mois. Garde « durée non précisée » coché, regarde les
+        stages d'été et de vente, et propose un stage court dans ta lettre.</p>
+      <h3>Une offre est mal classée, ou la durée est fausse.</h3>
+      <p>La détection est automatique et peut se tromper. Fie-toi toujours à l'annonce ; les offres non reconnues sont
+        dans le domaine « Autre / non classé ».</p>
+      <h3>Le lien de l'annonce ne marche plus.</h3>
+      <p>L'entreprise a retiré l'offre depuis la dernière mise à jour. Elle disparaîtra au prochain passage.</p>
+    </div>
+    <div>
+      <h3>J'ai perdu mes favoris ou mes candidatures.</h3>
+      <p>Les données du navigateur ont été effacées, ou tu es sur un autre appareil ou navigateur. Ton dernier export
+        CSV est ta copie de sauvegarde.</p>
+      <h3>Le site postule-t-il à ma place ?</h3>
+      <p>Non, jamais. Il rassemble les offres et te renvoie vers l'annonce d'origine : c'est toi qui postules.</p>
+      <h3>Une offre ne m'intéresse pas.</h3>
+      <p>Clique sur ✕ : elle part dans l'onglet <b>Masquées</b>, d'où tu peux la faire revenir avec ↺.</p>
+    </div>
+  </div>
+  <div class="note" style="margin-top:6mm"><span class="ic">🔗</span><div><b>thomshot.github.io/stagecommerce</b> — bonne recherche de stage !</div></div>
+  <footer><span>StageCommerce — Guide d'utilisation</span><span>10</span></footer>
+</section>
+
+</body>
+</html>

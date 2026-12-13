@@ -3,7 +3,7 @@
 Moteur de recherche **perso** de **stages d'école de commerce de 2 à 3 mois en Île-de-France** : marketing, finance,
 commercial, communication, RH, achats, conseil…
 
-### 👉 [Ouvrir le site](https://thomshot.github.io/stagecommerce/) · [Guide d'utilisation](GUIDE.md)
+### 👉 [Ouvrir le site](https://thomshot.github.io/stagecommerce/) · [Guide d'utilisation (PDF)](https://thomshot.github.io/stagecommerce/Guide-StageCommerce.pdf)
 
 Les offres sont récupérées automatiquement chaque matin depuis plusieurs sources, puis analysées et filtrées.
 Le site est statique et hébergé sur GitHub Pages : il n'y a rien à installer.
@@ -24,7 +24,7 @@ L'appli **ne postule jamais** : elle rassemble les offres et renvoie vers l'anno
 | ★ **Suivi** | favoris, offres masquées, offres vues, notes perso, nouveautés depuis la dernière visite |
 | ✓ **Candidatures** | bouton « J'ai postulé », onglet dédié (les offres retirées ensuite y restent), **export CSV** pour Excel |
 
-Le détail de l'interface est expliqué dans le **[guide d'utilisation](GUIDE.md)**.
+Le détail de l'interface est expliqué dans le **[guide d'utilisation (PDF, 10 pages)](https://thomshot.github.io/stagecommerce/Guide-StageCommerce.pdf)**, aussi accessible depuis le bas de page du site.
 
 > ⚠️ Les stages de 2–3 mois sont rares dans les annonces : en Île-de-France, la grande majorité demande 6 mois.
 > Les offres « durée non précisée » et les stages de vente l'été sont les meilleures pistes.
@@ -99,10 +99,19 @@ stagecommerce/
                   smartrecruiters, workday, jsearch)
   normalize.py    détection stage / Île-de-France / domaine / durée / début / périmée / niveau
   pipeline.py     récupération → détails → analyse → docs/data/jobs.json
-docs/             site (index.html, app.js, style.css) + data/jobs.json, data/meta.json
+docs/             site (index.html, app.js, style.css), Guide-StageCommerce.pdf, data/jobs.json, data/meta.json
 data/             cache des descriptions, état (quota JSearch)
 config.json       sources, entreprises, recherches
 tests/            tests unitaires des heuristiques
 .github/workflows/fetch.yml   mise à jour quotidienne
-GUIDE.md          guide d'utilisation du site
+guide/            sources du guide PDF (guide.html + captures dans img/)
+```
+
+### Regénérer le guide PDF
+
+Après avoir modifié `guide/guide.html` ou ses captures :
+
+```bash
+google-chrome --headless --no-pdf-header-footer \
+  --print-to-pdf=docs/Guide-StageCommerce.pdf "file://$PWD/guide/guide.html"
 ```
