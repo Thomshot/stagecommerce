@@ -25,6 +25,7 @@ CACHE = ROOT / "data" / "cache.json"
 STATE = ROOT / "data" / "state.json"
 DESC_LEN = 1500        # description gardée dans jobs.json (affichée dans l'aperçu)
 CACHE_DESC_LEN = 8000  # description gardée en cache (analyse durée / dates)
+GONE_RECHECK_DAYS = 7  # annonce en 404 : nouvel essai au bout de 7 jours
 
 
 def now_iso() -> str:
@@ -109,6 +110,8 @@ def fill_details(rows: list[dict], cache: dict, cfg: dict):
         if not hasattr(mod, "fetch_details") or not _needs_details(r):
             continue
         got = cache.get(r["id"])
+        if got and got.get("gone") and (date.today() - date.fromisoformat(got["fetched"])).days >= GONE_RECHECK_DAYS:
+            got = None  # annonce disparue : on revérifie de temps en temps
         if got:
             _apply(r, got)
         else:
@@ -140,6 +143,8 @@ def fill_details(rows: list[dict], cache: dict, cfg: dict):
 
 
 def _apply(r: dict, got: dict):
+    if got.get("gone"):
+        r["gone"] = True
     for k in ("description", "location", "postal_code", "apply_url", "start_hint"):
         if got.get(k):
             r[k] = got[k]
@@ -159,7 +164,7 @@ def _duration_from_hint(hint: str | None):
 def analyse(r: dict, today: date) -> dict | None:
     """Ligne brute → offre affichable, ou None si hors critères (pas un stage, hors IDF, hors commerce)."""
     title, desc = (r.get("title") or "").strip(), r.get("description") or ""
-    if not title or nz.is_excluded_contract(title):
+    if not title or r.get("gone") or nz.is_excluded_contract(title):
         return None
     if r["source"] != "unjeune" and not nz.is_internship(title, desc[:200] if r["source"] == "jsearch" else ""):
         return None
@@ -180,10 +185,11 @@ def analyse(r: dict, today: date) -> dict | None:
     dmin, dmax = nz.extract_duration(title, desc)
     if dmin is None:
         dmin, dmax = _duration_from_hint(r.get("duration_hint"))
-    start = None
-    if r.get("start_hint"):
-        start = str(r["start_hint"])[:7]
-    start = start or nz.extract_start(title, desc, today)
+    # date de début : celle de l'annonce, sinon celle fournie par la source si elle est à venir
+    start = nz.extract_start(title, desc, today)
+    hint = str(r.get("start_hint") or "")[:7]
+    if not start and re.fullmatch(r"20\d\d-\d\d", hint) and hint >= today.strftime("%Y-%m"):
+        start = hint
     return {
         "id": r["id"],
         "source": r["source"],
@@ -257,6 +263,8 @@ def run(only: list[str] | None = None) -> int:
     _write(META, {"updated_at": now_iso(), "total": len(jobs), "by_source": counts,
                   "raw": len(rows), "errors": errors, "kept_from_previous": kept,
                   "duration_s": round(time.time() - t0)})
+    gone = sum(1 for r in rows if r.get("gone"))
+    log(f"  annonces retirées (404) écartées : {gone}")
     log(f"Terminé : {len(jobs)} offres retenues sur {len(rows)} récupérées, {len(errors)} erreur(s), "
         f"{round(time.time() - t0)} s")
     return 0

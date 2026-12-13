@@ -1,0 +1,16 @@
+{
+ "updated_at": "2026-12-13T13:57:44+00:00",
+ "total": 801,
+ "by_source": {
+  "workday": 122,
+  "unjeune": 573,
+  "smartrecruiters": 70,
+  "lever": 11,
+  "greenhouse": 3,
+  "ashby": 22
+ },
+ "raw": 3836,
+ "errors": {},
+ "kept_from_previous": 0,
+ "duration_s": 251
+}

@@ -50,7 +50,7 @@ _NOT_INTERN_RE = re.compile(
     r"\b(early|late|growth|seed|multi)[- ]stage\b|\bstage manager\b|\binternal\b|\bstage ?gate\b", re.I)
 # contrats qui ne sont pas un stage, collégiens / lycéens
 _EXCLUDE_RE = re.compile(
-    r"\b(alternance|alternant|alternante|apprenti|apprentie|apprentissage|contrat pro\w*|work[- ]?study|"
+    r"\b(alternance|alternant|alternante|apprenti|apprentie|apprentissage|apprenticeship|apprentices?|aprenticeship|contrat pro\w*|work[- ]?study|"
     r"cdi|cdd|v\.?i\.?e\.?|volontariat|stage de (?:3|troisi|seconde|2nde|observation)\w*|3[eè]me|"
     r"stage d'observation|job [ée]tudiant|freelance)\b", re.I)
 

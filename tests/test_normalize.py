@@ -48,7 +48,7 @@ class Domaine(unittest.TestCase):
 
 class Contrat(unittest.TestCase):
     def test_exclus(self):
-        for t in ("Alternance - Chargé marketing", "CDI Commercial", "Stage de 3ème découverte", "Apprenti RH"):
+        for t in ("Alternance - Chargé marketing", "CDI Commercial", "Apprenticeship - Marketing", "HR Apprentice", "Stage de 3ème découverte", "Apprenti RH"):
             self.assertTrue(nz.is_excluded_contract(t), t)
 
     def test_stage_ou_alternance(self):

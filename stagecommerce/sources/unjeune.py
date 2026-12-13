@@ -81,7 +81,15 @@ def fetch(c: dict):
 
 def fetch_details(job_id: str) -> dict:
     slug = job_id.split(":", 1)[1]
-    o = _next_data(_get(f"{BASE}/stages/{slug}")).get("offreDeStage") or {}
+    try:
+        page = _get(f"{BASE}/stages/{slug}")
+    except urllib.error.HTTPError as e:
+        if e.code == 404:  # encore dans l'index de recherche, mais l'annonce a été retirée
+            return {"gone": True}
+        raise
+    o = _next_data(page).get("offreDeStage") or {}
+    if not o:
+        return {"gone": True}
     loc = o.get("localisation") or {}
     return {
         "description": o.get("description") or "",
