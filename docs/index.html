@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StageCommerce</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💼</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">💼</span> StageCommerce</div>
+    <nav class="tabs" role="tablist">
+      <button class="tab on" data-tab="all">Offres <span class="count" id="count-all"></span></button>
+      <button class="tab" data-tab="fav">★ Favoris <span class="count" id="count-fav"></span></button>
+      <button class="tab" data-tab="hidden">Masquées <span class="count" id="count-hidden"></span></button>
+    </nav>
+    <div class="update">
+      <span id="updated" class="muted"></span>
+      <a id="refresh-link" class="btn" target="_blank" rel="noopener" title="Relancer la récupération sur GitHub (Actions → Run workflow)">↻ Mettre à jour</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <aside class="filters" id="filters">
+      <button class="filters-close icon-btn" id="filters-close" aria-label="Fermer les filtres">✕</button>
+      <input type="search" id="q" placeholder="Rechercher (titre, entreprise, mot-clé)…" autocomplete="off">
+
+      <section>
+        <h3>Durée</h3>
+        <div class="range">
+          entre <input type="number" id="dmin" min="0.5" max="12" step="0.5"> et
+          <input type="number" id="dmax" min="0.5" max="12" step="0.5"> mois
+        </div>
+        <label><input type="checkbox" id="dur-ok"> Compatible <span class="c" id="c-dur-ok"></span></label>
+        <label><input type="checkbox" id="dur-unknown"> Durée non précisée <span class="c" id="c-dur-unknown"></span></label>
+        <label><input type="checkbox" id="dur-long"> Trop longue / trop courte <span class="c" id="c-dur-long"></span></label>
+        <label class="sub"><input type="checkbox" id="summer-only"> Seulement été / juillet-août <span class="c" id="c-summer"></span></label>
+      </section>
+
+      <section>
+        <h3>Domaine <button class="link" data-all="domain">tout</button><button class="link" data-none="domain">aucun</button></h3>
+        <div id="f-domain" class="checks"></div>
+      </section>
+
+      <section>
+        <h3>Lieu <button class="link" data-all="dept">tout</button><button class="link" data-none="dept">aucun</button></h3>
+        <div id="f-dept" class="checks"></div>
+      </section>
+
+      <section>
+        <h3>Source <button class="link" data-all="via">tout</button><button class="link" data-none="via">aucun</button></h3>
+        <div id="f-via" class="checks"></div>
+      </section>
+
+      <section>
+        <h3>Affichage</h3>
+        <label><input type="checkbox" id="hide-stale"> Masquer les annonces périmées <span class="c" id="c-stale"></span></label>
+        <label><input type="checkbox" id="hide-seen"> Masquer les offres déjà vues</label>
+        <label><input type="checkbox" id="only-new"> Seulement les nouvelles <span class="c" id="c-new"></span></label>
+        <label><input type="checkbox" id="hide-ft"> Masquer « fin d'études » / césure <span class="c" id="c-ft"></span></label>
+      </section>
+      <button class="link reset" id="reset">Réinitialiser les filtres</button>
+    </aside>
+
+    <section class="results">
+      <div class="toolbar">
+        <button class="icon-btn filters-open" id="filters-open">☰ Filtres</button>
+        <span id="summary" class="muted"></span>
+        <label class="sort">Tri
+          <select id="sort">
+            <option value="mix">Varier les entreprises</option>
+            <option value="recent">Plus récentes</option>
+            <option value="duration">Durée la plus courte</option>
+            <option value="company">Entreprise (A→Z)</option>
+          </select>
+        </label>
+      </div>
+      <div id="notice" class="notice" hidden></div>
+      <ul id="list" class="list"></ul>
+      <button id="more" class="more" hidden>Afficher plus</button>
+      <p class="foot muted">Offres récupérées automatiquement chaque matin (1jeune1solution — Jobteaser, HelloWork,
+        stage.fr… — et pages carrières d'entreprises). Durée, domaine et dates sont <b>devinés</b> à partir du texte :
+        vérifie toujours l'annonce. Favoris, offres masquées et notes restent dans ce navigateur.</p>
+    </section>
+
+    <article class="detail" id="detail" hidden></article>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "_comment": "Configuration de StageCommerce. Les durées sont en mois.",
+  "duration_months": { "min": 2, "max": 3 },
+  "detail_workers": 4,
+  "max_details_per_run": { "unjeune": 4000, "workday": 40, "smartrecruiters": 300 },
+
+  "sources": {
+    "unjeune": { "enabled": true, "localisations": ["Île-de-France"] },
+
+    "_ats_comment": "Pages carrières d'entreprises. Identifiant = celui de l'URL : boards.greenhouse.io/<id>, jobs.lever.co/<id>, jobs.ashbyhq.com/<id>, jobs.smartrecruiters.com/<id>. Workday : « Nom »: « tenant.wdN/site » (URL https://tenant.wdN.myworkdayjobs.com/site).",
+    "greenhouse": ["dataiku", "mirakl", "algolia", "ivalua", "datadog"],
+    "lever": ["blablacar", "contentsquare", "swile", "vestiairecollective", "malt", "agicap", "brevo", "pigment",
+              "younited", "heetch", "gojob"],
+    "ashby": ["alan", "qonto", "doctolib", "backmarket", "pennylane", "ledger", "ankorstore", "ogury", "alma",
+              "sorare", "lemlist", "upflow", "voodoo"],
+    "smartrecruiters": ["LVMH", "Accor", "Mazars", "Devoteam", "Ubisoft2", "SaintGobain", "Smcp", "Sia",
+                        "RolandBerger", "Kiabi", "Boulanger", "Sisley", "Salomon"],
+    "workday": {
+      "Chanel": "cc.wd3/ChanelCareers",
+      "Pernod Ricard": "pernodricard.wd3/pernod-ricard",
+      "Mars": "mars.wd3/External",
+      "PwC": "pwc.wd3/Global_Campus_Careers",
+      "Sanofi": "sanofi.wd3/SanofiCareers",
+      "Kering": "kering.wd3/Kering",
+      "Diageo": "diageo.wd3/Diageo_Careers"
+    },
+
+    "jsearch": {
+      "_comment": "LinkedIn, Indeed, Welcome to the Jungle… via Google for Jobs. Optionnel : secret OPENWEBNINJA_API_KEY ou JSEARCH_API_KEY dans le dépôt GitHub. 1 recherche = 1 requête ; quota gratuit ≈ 200/mois partagé avec tes autres outils.",
+      "enabled": true,
+      "date_posted": "week",
+      "monthly_budget": 30,
+      "min_hours_between_runs": 160,
+      "searches": ["stage marketing Paris", "stage commercial Paris", "stage finance Paris",
+                   "stage communication Paris", "stage été 2 mois Paris"]
+    }
+  }
+}

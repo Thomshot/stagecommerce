@@ -1,0 +1,38 @@
+name: Récupérer les offres
+
+on:
+  schedule:
+    - cron: "30 4 * * *"   # chaque jour vers 5 h 30 / 6 h 30 (heure de Paris)
+  workflow_dispatch:        # bouton « Run workflow » (lien « Mettre à jour » du site)
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python -m unittest discover -s tests -q
+      - name: Récupération
+        env:
+          OPENWEBNINJA_API_KEY: ${{ secrets.OPENWEBNINJA_API_KEY }}
+          JSEARCH_API_KEY: ${{ secrets.JSEARCH_API_KEY }}
+        run: python -m stagecommerce
+      - name: Publier les nouvelles données
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data data
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git commit -q -m "Offres du $(date -u +%Y-%m-%d)"
+          git push
