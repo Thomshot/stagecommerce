@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-19T10:34:10+00:00",
+ "updated_at": "2026-12-20T10:25:56+00:00",
  "total": 806,
  "by_source": {
   "workday": 130,
@@ -9,15 +9,17 @@
   "unjeune": 573,
   "greenhouse": 2
  },
- "raw": 457,
+ "raw": 234,
  "errors": {
   "unjeune": "HTTPError: HTTP Error 403: Forbidden",
-  "workday:sanofi": "HTTPError: HTTP Error 429: Too Many Requests",
-  "workday:diageo": "HTTPError: HTTP Error 429: Too Many Requests",
   "workday:cc": "HTTPError: HTTP Error 429: Too Many Requests",
+  "workday:pwc": "HTTPError: HTTP Error 429: Too Many Requests",
   "workday:mars": "HTTPError: HTTP Error 429: Too Many Requests",
-  "workday:pwc": "HTTPError: HTTP Error 429: Too Many Requests"
+  "workday:sanofi": "HTTPError: HTTP Error 429: Too Many Requests",
+  "workday:pernodricard": "HTTPError: HTTP Error 429: Too Many Requests",
+  "workday:diageo": "HTTPError: HTTP Error 429: Too Many Requests",
+  "workday:kering": "HTTPError: HTTP Error 429: Too Many Requests"
  },
- "kept_from_previous": 650,
- "duration_s": 1221
+ "kept_from_previous": 699,
+ "duration_s": 435
 }
